@@ -642,6 +642,14 @@ private:
     return S.getASTContext().backupStr(DiagString);
   }
 
+  bool isTopLevelConcept(const ConceptIdConstraint &Constraint) const {
+    // There's a concern that even with the same concept, they may not have the
+    // same ConceptReference, if they come from modules.
+    return TopLevelConceptId &&
+           Constraint.getConceptId()->getNamedConcept().getAsTemplateDecl() ==
+               TopLevelConceptId->getNamedConcept().getAsTemplateDecl();
+  }
+
   void consumeSFINAEFailure(TemplateDeductionInfo &Info,
                             ConstraintSatisfaction &Satisfaction) {
     PartialDiagnosticAt SubstDiag{SourceLocation(),
@@ -1067,11 +1075,7 @@ ExprResult ConstraintSatisfactionChecker::EvaluateSlow(
 
   TemplateArgumentListInfo OutArgs(Ori->LAngleLoc, Ori->RAngleLoc);
 
-  // There's a concern that even with the same concept, they may not have the
-  // same ConceptReference, if they come from modules.
-  if (TopLevelConceptId &&
-      ConceptId->getNamedConcept().getAsTemplateDecl() ==
-          TopLevelConceptId->getNamedConcept().getAsTemplateDecl()) {
+  if (isTopLevelConcept(Constraint)) {
     for (auto &A : Ori->arguments())
       OutArgs.addArgument(A);
   } else if (S.SubstTemplateArguments(Ori->arguments(), *SubstitutedArgs,
@@ -1143,6 +1147,9 @@ ExprResult ConstraintSatisfactionChecker::Evaluate(
   // substitute into the constraint.
   if (Satisfaction.IsSatisfied)
     return E;
+
+  if (isTopLevelConcept(Constraint))
+    return EvaluateSlow(Constraint, MLTAL, Size);
 
   ParameterMappingInstantiationCache PMCache(
       *this, Constraint, MLTAL, getOuterPackIndex(Constraint), Size);
