@@ -13580,13 +13580,16 @@ public:
 
       /// We are instantiating an expansion statement.
       ExpansionStmtInstantiation,
-    } Kind;
+    };
+
+    LLVM_PREFERRED_TYPE(SynthesisKind)
+    unsigned Kind : 30;
 
     /// Whether we're substituting into constraints.
-    bool InConstraintSubstitution;
+    unsigned InConstraintSubstitution : 1;
 
     /// Whether we're substituting into the parameter mapping of a constraint.
-    bool InParameterMappingSubstitution;
+    unsigned InParameterMappingSubstitution : 1;
 
     /// The point of instantiation or synthesis within the source code.
     SourceLocation PointOfInstantiation;
