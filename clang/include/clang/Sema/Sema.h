@@ -15240,7 +15240,7 @@ public:
   ///@{
 public:
   void PushSatisfactionStackEntry(const NamedDecl *D,
-                                  const llvm::FoldingSetNodeID &ID) {
+                                  llvm::FoldingSetNodeIDRef ID) {
     const NamedDecl *Can = cast<NamedDecl>(D->getCanonicalDecl());
     SatisfactionStack.emplace_back(Can, ID);
   }
@@ -15248,14 +15248,14 @@ public:
   void PopSatisfactionStackEntry() { SatisfactionStack.pop_back(); }
 
   bool SatisfactionStackContains(const NamedDecl *D,
-                                 const llvm::FoldingSetNodeID &ID) const {
+                                 llvm::FoldingSetNodeIDRef ID) const {
     const NamedDecl *Can = cast<NamedDecl>(D->getCanonicalDecl());
     return llvm::is_contained(SatisfactionStack,
                               SatisfactionStackEntryTy{Can, ID});
   }
 
   using SatisfactionStackEntryTy =
-      std::pair<const NamedDecl *, llvm::FoldingSetNodeID>;
+      std::pair<const NamedDecl *, llvm::FoldingSetNodeIDRef>;
 
   // Resets the current SatisfactionStack for cases where we are instantiating
   // constraints as a 'side effect' of normal instantiation in a way that is not

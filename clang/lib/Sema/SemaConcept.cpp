@@ -144,7 +144,7 @@ struct SatisfactionStackRAII {
   Sema &SemaRef;
   bool Inserted = false;
   SatisfactionStackRAII(Sema &SemaRef, const NamedDecl *ND,
-                        const llvm::FoldingSetNodeID &FSNID)
+                        llvm::FoldingSetNodeIDRef FSNID)
       : SemaRef(SemaRef) {
     if (ND) {
       SemaRef.PushSatisfactionStackEntry(ND, FSNID);
@@ -161,7 +161,7 @@ struct SatisfactionStackRAII {
 static bool DiagRecursiveConstraintEval(
     Sema &S, llvm::FoldingSetNodeID &ID, const NamedDecl *Templ, const Expr *E,
     const MultiLevelTemplateArgumentList *MLTAL = nullptr) {
-  E->Profile(ID, S.Context, /*Canonical=*/true);
+  ID.AddPointer(E);
   if (MLTAL) {
     for (const auto &List : *MLTAL)
       for (const auto &TemplateArg : List.Args)
